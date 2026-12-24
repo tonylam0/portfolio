@@ -55,13 +55,6 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    cursor: none !important;
-  }
-
-  @media (pointer: coarse) {
-    * {
-      cursor: auto !important;
-    }
   }
 
   html {
@@ -81,7 +74,51 @@
 
 }
 
-/* Editorial nav link with left-to-right underline reveal on hover */
+.desk-film {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.desk-grain {
+  position: absolute;
+  inset: -192px;
+  background: url("/desk/grain.png") 0 0 / 192px;
+  opacity: 0.2;
+  will-change: transform;
+}
+
+.desk-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 45% 48%, transparent 52%, rgba(12, 5, 2, 0.5) 112%);
+  transition: opacity 0.5s;
+}
+
+.desk-film[data-clear]::after {
+  opacity: 0;
+}
+
+.screen-matte {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.screen-tint {
+  background:
+    radial-gradient(circle 1728px at 0 0, transparent, rgb(0 0 0 / 0.16)),
+    rgb(calc(188.7 + 30.6 * var(--lamp, 0)) calc(176 + 28 * var(--lamp, 0)) calc(153 + 23 * var(--lamp, 0)));
+  mix-blend-mode: multiply;
+}
+
+.screen-tooth {
+  background: url("/desk/grain.png") 0 0 / 144px;
+  opacity: 0.2;
+}
+
 .nav-link {
   position: relative;
   display: block;
@@ -115,7 +152,6 @@
   width: 100%;
 }
 
-/* Project title underline reveal on row hover */
 .project-link {
   position: relative;
   display: inline-block;
@@ -138,7 +174,6 @@
   width: 100%;
 }
 
-/* Modal inputs */
 .modal-input {
   width: 100%;
   background: transparent;
@@ -166,4 +201,400 @@
 
 .modal-input:hover {
   border-bottom-color: rgba(30, 26, 22, 0.22);
+}
+
+.laptop :is(button, a, [type="range"]):not(:disabled) {
+  cursor: pointer;
+}
+
+.book-review {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(243 233 216 / 0.35) transparent;
+}
+
+.prose-review > * + * {
+  margin-top: 0.9em;
+}
+
+.prose-review a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.prose-review a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.prose-review a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.prose-review img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.postcard-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0s 0.2s;
+}
+
+.postcard-stage[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s 1.95s, visibility 0s 1.95s;
+}
+
+.postcard {
+  --u: calc(var(--postcard, 90vh) / 110);
+  --ink: #5c4031;
+  --pen: #453a37;
+  --paper: #fff;
+  position: relative;
+  width: calc(110 * var(--u));
+  height: calc(70 * var(--u));
+  font-size: calc(2 * var(--u));
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.postcard > * {
+  filter: url("#postcard-ink");
+}
+
+@media (min-width: 761px), (orientation: landscape) {
+  .postcard-stage,
+  .postcard-stage[data-open] {
+    mix-blend-mode: multiply;
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+  }
+
+  .postcard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .postcard-title,
+  .postcard-stamp,
+  .postcard-hint,
+  .postcard-rule,
+  .postcard-greeting,
+  .postcard-address span,
+  .postcard-address b {
+    opacity: 0;
+  }
+
+  .postcard .postcard-message {
+    background: none;
+  }
+
+  .postcard .postcard-address > * {
+    border-bottom-color: transparent;
+  }
+}
+
+.postcard-stage[data-open] .postcard {
+  pointer-events: auto;
+}
+
+.postcard-title {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: 4.5%;
+  text-align: center;
+  text-transform: uppercase;
+  font-size: calc(6.6 * var(--u));
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+}
+
+.postcard-stamp {
+  position: absolute;
+  right: 3.4%;
+  top: 5%;
+  width: 11.5%;
+  height: 22.5%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: calc(1.35 * var(--u));
+  line-height: 1.5;
+  border: 1px solid;
+  outline: 1px solid;
+  outline-offset: calc(-0.7 * var(--u));
+}
+
+.postcard-mark {
+  position: absolute;
+  right: 2.5%;
+  top: 8.5%;
+  width: 28%;
+  rotate: -7deg;
+  fill: none;
+  stroke: #2c2a33;
+  stroke-width: 2;
+  opacity: 0.8;
+  animation: postmark 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.postcard-mark text {
+  fill: #2c2a33;
+  stroke: none;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+@keyframes postmark {
+  from {
+    opacity: 0;
+    scale: 1.25;
+  }
+}
+
+.postcard-hint {
+  position: absolute;
+  top: 17.5%;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: calc(1.3 * var(--u));
+}
+
+.postcard-hint-message {
+  left: 4.5%;
+}
+
+.postcard-hint-address {
+  left: 57.5%;
+}
+
+.postcard-rule {
+  position: absolute;
+  left: 54.5%;
+  top: 17.5%;
+  bottom: 6%;
+  border-left: 1px solid;
+}
+
+.postcard-greeting {
+  position: absolute;
+  left: 4.5%;
+  width: 47.5%;
+  top: 23.5%;
+  font-size: calc(2.9 * var(--u));
+  line-height: calc(5 * var(--u));
+  color: var(--pen);
+}
+
+.postcard-message {
+  position: absolute;
+  left: 4.5%;
+  width: 47.5%;
+  top: 53%;
+  height: calc(28 * var(--u));
+  resize: none;
+  outline: none;
+  background: linear-gradient(transparent calc(100% - 1px), rgb(75 58 46 / 0.4) 0) 0 0 / 100% calc(5.6 * var(--u)) local;
+  font-size: calc(2.6 * var(--u));
+  line-height: calc(5.6 * var(--u));
+  color: var(--pen);
+}
+
+.postcard-address {
+  position: absolute;
+  left: 57.5%;
+  right: 3.6%;
+  top: 36%;
+  display: grid;
+  gap: calc(3 * var(--u));
+}
+
+.postcard-address > * {
+  display: flex;
+  align-items: baseline;
+  gap: calc(1.4 * var(--u));
+  border-bottom: 1px solid rgb(75 58 46 / 0.55);
+  padding-bottom: calc(0.7 * var(--u));
+}
+
+.postcard-address span {
+  width: calc(6 * var(--u));
+  font-size: calc(2.1 * var(--u));
+}
+
+.postcard-address input,
+.postcard-address b {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  background: none;
+  font-weight: 400;
+  font-size: calc(2.6 * var(--u));
+  line-height: 1.6;
+  color: var(--pen);
+}
+
+.postcard-address b {
+  color: var(--pen);
+}
+
+.postcard-address > :focus-within,
+.postcard-address > label:focus-within {
+  border-bottom-color: var(--ink);
+  box-shadow: 0 1px var(--ink);
+}
+
+.postcard .postcard-address > label:focus-within {
+  border-bottom-color: var(--ink);
+}
+
+.postcard :is(textarea, input) {
+  caret-color: var(--pen);
+}
+
+.postcard input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pen);
+  transition: background-color 99999s;
+}
+
+.postcard-stage:not([data-lit]) .postcard {
+  --ink: #33241b;
+  --pen: #2b211d;
+}
+
+.postcard-foot {
+  position: absolute;
+  left: 57.5%;
+  right: 3.6%;
+  top: 75%;
+  display: grid;
+  justify-items: start;
+  gap: calc(1.4 * var(--u));
+  font-size: max(13px, calc(1.8 * var(--u)));
+}
+
+.postcard-foot button {
+  padding: 0.62em 1.5em 0.5em 1.62em;
+  border: 1px solid rgb(from var(--ink) r g b / 0.7);
+  outline: 1px solid rgb(from var(--ink) r g b / 0.7);
+  outline-offset: calc(-0.6 * var(--u));
+  text-transform: uppercase;
+  font-size: max(12px, calc(1.6 * var(--u)));
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.postcard-foot button:hover,
+.postcard-foot button:focus-visible {
+  border-color: var(--ink);
+  outline-color: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .postcard {
+    --u: calc(92vw / 60);
+    --paper: #75624e;
+    background: linear-gradient(rgb(117 98 78 / 0.7) 0 0), url("/desk/grain.png") 0 0 / 256px, radial-gradient(120% 130% at 45% 40%, #75624e 45%, #5d4c3b);
+    background-blend-mode: normal, soft-light;
+    width: 100vw;
+    height: auto;
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.1rem 1.1rem 1.2rem;
+  }
+
+  .postcard-stage[data-lit] .postcard {
+    --paper: #e3c39c;
+    background: url("/desk/grain.png") 0 0 / 256px, radial-gradient(120% 130% at 45% 40%, #e3c39c 45%, #b98f63);
+    background-blend-mode: soft-light;
+  }
+
+  .postcard > * {
+    position: static;
+    width: auto;
+  }
+
+  .postcard-title {
+    text-align: left;
+    text-indent: 0;
+    font-size: 1.7rem;
+  }
+
+  .postcard > .postcard-stamp {
+    position: absolute;
+    right: 1.1rem;
+    top: 1.1rem;
+    width: 3.6rem;
+    height: 4.4rem;
+    font-size: 0.6rem;
+    outline-offset: -4px;
+  }
+
+  .postcard > .postcard-mark {
+    position: absolute;
+    width: 10rem;
+  }
+
+  .postcard-hint,
+  .postcard-rule {
+    display: none;
+  }
+
+  .postcard-greeting {
+    padding-right: 4.4rem;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .postcard-message {
+    height: 7.5rem;
+    font-size: 16px;
+    line-height: 1.875rem;
+    background-size: 100% 1.875rem;
+  }
+
+  .postcard-address {
+    gap: 0.6rem;
+  }
+
+  .postcard-address span {
+    width: 3rem;
+    font-size: 1rem;
+  }
+
+  .postcard-address input,
+  .postcard-address b {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-stage[data-open] {
+    transition: none;
+  }
+
+  .postcard-mark {
+    animation: none;
+  }
 }

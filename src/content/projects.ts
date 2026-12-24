@@ -19,7 +19,7 @@ export const projects: Project[] = [
     listDescription: "award-winning ar collaboration app for shared situational awareness.",
     year: "2026",
     tags: ["best ai & data science hack", "ios"],
-    previewImage: "/projects/wallhax.jpeg",
+    previewImage: "/projects/wallhax.webp",
     links: [
       { label: "Devpost", href: "https://devpost.com/software/wallhax-896ck3" }
     ]
@@ -31,7 +31,7 @@ export const projects: Project[] = [
     listDescription: "platform for sharing & reviewing video essays with an age-boosted discovery algorithm.",
     year: "2026",
     tags: ["creative", "web"],
-    previewImage: "/projects/evergreen.png",
+    previewImage: "/projects/evergreen.webp",
     links: [{ label: "GitHub", href: "https://github.com/tonylam0/Evergreen-legacy" }],
   },
   {
@@ -41,7 +41,7 @@ export const projects: Project[] = [
     listDescription: "neural network from scratch w/o any external machine learning frameworks.",
     year: "2025",
     tags: ["ai", "math"],
-    previewImage: "/projects/digits.png",
+    previewImage: "/projects/digits.webp",
     links: [{ label: "GitHub", href: "https://github.com/tonylam0/Handwritten-Digits-Recognition" }],
   },
   {
@@ -51,7 +51,7 @@ export const projects: Project[] = [
     listDescription: "minimalistic site showcasing thoughts and workflow.",
     year: "2026",
     tags: ["creative", "web"],
-    previewImage: "/projects/personal.png",
+    previewImage: "/projects/personal.webp",
     links: [{ label: "My website", href: "https://tonylam0.github.io/" }],
   },
   {
@@ -61,7 +61,7 @@ export const projects: Project[] = [
     listDescription: "physics-driven orbital mechanics simulation of the inner solar system.",
     year: "2024",
     tags: ["math", "simulation"],
-    previewImage: "/projects/planet-sim.png",
+    previewImage: "/projects/planet-sim.webp",
     links: [{ label: "GitHub", href: "https://github.com/tonylam0/Planetary-Simulation" }],
   },
   {
@@ -71,7 +71,7 @@ export const projects: Project[] = [
     listDescription: "high-resolution fractal renderer optimized with numpy for pixel-heavy calculations.",
     year: "2025",
     tags: ["math", "simulation"],
-    previewImage: "/projects/mandelbrot.png",
+    previewImage: "/projects/mandelbrot.webp",
     links: [{ label: "GitHub", href: "https://github.com/tonylam0/Mandelbrot-Set-Generator" }],
   }
 ]

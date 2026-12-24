@@ -17,7 +17,7 @@ export default function RootLayout({
 }>): React.ReactElement {
   return (
     <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
-      <body className="antialiased">
+      <body suppressHydrationWarning className="antialiased">
         {children}
       </body>
     </html>

@@ -1,0 +1,87 @@
+import type { SubjectId } from "@/components/desk/items"
+
+export const captions: Record<SubjectId, string[]> = {
+  pens: [
+    "A collection of some of my favorite stationery tools.",
+    "My favorite is the Pentel EnerGel.",
+    "There are also some colored BIC pens for finer colored drawings,",
+    "and a Muji pen my friend gave me.",
+  ],
+  rotring: ["The rotring 600.", "All metal, and built for drafting."],
+  crime: [
+    "This has been my “dream” book for a while.",
+    "I’ve tried to read it a few times and dropped it each time,",
+    "but I’m currently picking it back up again.",
+  ],
+  fieldnotes: [
+    "These are my Field Notes. I take them everywhere in my pocket.",
+    "I sometimes have random thoughts or observations,",
+    "so I put them down in here.",
+  ],
+  hichew: [
+    "A childhood favorite of mine.",
+    "I would smack up a pack of these in a few minutes.",
+  ],
+  camera: [
+    "The camera my cousin allowed me to borrow for my videos.",
+    "I love telling stories and expressing myself through video.",
+    "I think video is really interesting, as it combines many other art forms:",
+    "pictures, writing, and sound.",
+  ],
+  journal: [
+    "My journal. The home of my mind,",
+    "where I vocalize my thoughts and give life to my ideas.",
+    "Over the course of 4 years, my journal has seen every part of me.",
+    "From my endless observations of various abstract thoughts",
+    "to my simple appreciation of lilies,",
+    "it reflects the variability of my mind and the breadth of my interests.",
+  ],
+  igor: [
+    "Nothing scratches the back of my head more than IGOR.",
+    "I love the rich yet monochromatic world Tyler paints in this album.",
+  ],
+  kungfu: [
+    "My favorite movie of all time, and it’s not close.",
+    "I’ve loved this movie for as long as I can remember,",
+    "and I’ve rewatched each movie at least a dozen times.",
+  ],
+  goals: [
+    "I have two goals to reach by next year:",
+    "get 100,000 followers on Instagram and 10,000 users on Marginplace.",
+    "To get that many followers, I need to create content",
+    "that has enough impact on people that they would follow my journey and my posts.",
+    "In exploring this, I believe I will not only learn more about myself,",
+    "in terms of how I will react in front of many eyes,",
+    "but my “art form,” or content, will naturally evolve over time,",
+    "which I am very interested in seeing around a year from now.",
+    "In the same vein, having 10,000 users requires building and marketing",
+    "a product that is useful to people.",
+    "I’ve always seen people online building apps",
+    "that have served thousands to millions of people,",
+    "and I think it would be interesting to see the lessons I would learn",
+    "from the ups and downs of pursuing something that strenuous and unstable.",
+  ],
+  photo: [
+    "My favorite hike ever, because we hit the summit before sunrise,",
+    "and the cloudy atmosphere and the stone walls made it feel super fantastical.",
+  ],
+  egg1: ["Easter egg #1.", "Thanks for checking out the site."],
+  egg2: ["Easter egg #2.", "You're locked in if you found this."],
+  egg3: [],
+  ripped: [
+    "In my life, there are things I want to explore to their frontier.",
+    "Sure, there is the altruistic or noble reason",
+    "of wanting to elevate and impact people,",
+    "but also because chasing that frontier is when I live life most vividly",
+    "(aka most interestingly).",
+    "If I didn’t live life in a colorful way,",
+    "guilt and shame would live permanently in the back of my mind.",
+    "Constant thoughts of “what if” or “just start”",
+    "would consume my mind like a parasite,",
+    "so I might as well tend those seeds of curiosity while I still have the chance.",
+  ],
+  sketchbook: [
+    "I got this big notebook recently.",
+    "I like its size because I can fit bigger drawings or notes in it.",
+  ],
+}

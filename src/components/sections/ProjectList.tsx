@@ -134,9 +134,6 @@ export function ProjectList() {
         </h2>
       </div>
 
-      {/* Floating preview card — pointer devices only. Portaled to body so
-          `position: fixed` is scoped to the viewport, not an ancestor whose
-          `filter`/`transform` would otherwise establish a containing block. */}
       {mounted && hasPointer && createPortal(
         <div
           ref={previewRef}
@@ -163,7 +160,6 @@ export function ProjectList() {
               }}
             >
               {p.previewImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={p.previewImage}
                   alt={p.title}
@@ -182,7 +178,6 @@ export function ProjectList() {
         document.body,
       )}
 
-      {/* Project rows */}
       {projects.map((p) => (
         <a
           key={p.id}
@@ -202,7 +197,6 @@ export function ProjectList() {
             setHoveredId(null)
           } : undefined}
         >
-          {/* Hover slab */}
           <div className="absolute inset-y-1 -inset-x-3 rounded-lg bg-[rgba(172,207,163,0.22)] opacity-0 transition-[opacity,transform] duration-[250ms] ease-out group-hover:opacity-100" />
 
           <div className="relative flex items-start justify-between gap-6 border-t border-[rgba(30,26,22,0.12)] py-4 last:border-b">

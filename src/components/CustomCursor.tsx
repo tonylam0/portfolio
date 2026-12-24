@@ -3,9 +3,6 @@
 import { memo, useEffect, useRef, useState } from "react"
 
 const SIZE = 30
-// Stop the rAF loop once we're within this many pixels of the target. Restarts
-// on the next mousemove. Keeps the cursor pixel-identical when in motion while
-// freeing the compositor when the user isn't moving the mouse.
 const REST_EPSILON = 0.05
 
 function CustomCursorImpl() {
