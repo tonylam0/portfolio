@@ -93,7 +93,11 @@ async function localise(html, shelf) {
     .replace(/<link\b[^>]*rel="preconnect"[^>]*>/g, "")
     .replace(/<script>(?:(?!<\/script>)[\s\S])*__CF\$cv(?:(?!<\/script>)[\s\S])*<\/script>/g, "")
     .replace(/<script\b[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/g, "")
+    .replace(/<script>(?:(?!<\/script>)[\s\S])*site-theme(?:(?!<\/script>)[\s\S])*<\/script>/g, "")
+    .replace(/<button\b[^>]*class="mode"[^>]*>[\s\S]*?<\/button>/g, "")
+    .replace("<html", '<html data-theme="light"')
     .replace("</head>", `${style}<meta name="robots" content="noindex"></head>`)
+  if (/site-theme|class="mode"/.test(out)) throw new Error("the blog's dark mode markup changed, so it was not removed")
   out = await swap(out, /https:\/\/[a-z]+\.supabase\.co\/storage\/[^"'\s)]+/g, (url) =>
     shelf ? asset(`${plain(url)}#shelf`, () => shelfImage(plain(url))) : asset(plain(url), image),
   )

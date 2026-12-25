@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "sync:blog": "node tools/blog/sync.mjs"
+    "sync:blog": "node tools/blog/sync.mjs",
+    "sync:screen": "node tools/blog/screen.mjs"
   },
   "keywords": [],
   "author": "",
