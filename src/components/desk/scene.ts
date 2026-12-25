@@ -52,7 +52,7 @@ const HOVER_LIGHT = { laptop: 0.6, shot: 0.7, other: 1.6 }
 const NEAR = 0.02
 const SWING = 0.55
 const DETOUR = 0.75
-const CARD = { width: 0.14, height: (0.14 * 7) / 11, away: 0.3575, turn: MathUtils.degToRad(7), loose: "(max-width: 760px) and (orientation: portrait)" }
+const CARD = { width: 0.14, height: (0.14 * 7) / 11, away: 0.3575, turn: MathUtils.degToRad(7), least: 680 }
 const DOLLY = { in: 2.4, out: 1.9, push: 0.07, pushTime: 16 }
 const GLOW_FRAME = 30
 const SETTLE = 250
@@ -316,10 +316,9 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     const seen = base.tan * camera.aspect
     turn = YAW + Math.max(0, Math.atan(wide) - Math.atan(seen))
     const cardTan = frameTan(Math.tan(MathUtils.degToRad(shots.egg3.fov / 2)), shots.egg3.wide)
-    const across = (CARD.width / CARD.away / 2 / cardTan) * height
+    const across = Math.max(CARD.least, (CARD.width / CARD.away / 2 / cardTan) * height)
     canvas.parentElement?.style.setProperty("--postcard", `${across.toFixed(1)}px`)
-    pin = matchMedia(CARD.loose).matches ? null : createProjection(cardQuad, { width: across, height: (across * CARD.height) / CARD.width })
-    if (!pin) for (const style of [card.style, card.parentElement!.style]) style.transform = style.opacity = style.visibility = ""
+    pin = createProjection(cardQuad, { width: across, height: (across * CARD.height) / CARD.width })
     wake()
   }
 

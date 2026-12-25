@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import Image from "next/image"
 import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react"
 import { coverUrl, tracks } from "@/content/tracks"
-import { player, usePlayer } from "@/lib/player"
+import { player, useAdjustableVolume, usePlayer } from "@/lib/player"
 import { cn } from "@/lib/utils"
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-[#1e1a16]"
@@ -12,6 +12,19 @@ const iconButton = cn(
   "grid size-11 place-items-center rounded-full text-[#1e1a16] transition-colors duration-150 hover:bg-[#1e1a16]/8",
   focusRing,
 )
+const slider = cn(
+  "block h-5 appearance-none rounded-sm",
+  "[&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#1e1a16]",
+  "[&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#1e1a16]",
+  focusRing,
+)
+
+function rail(progress: number) {
+  const filled = `calc(6px + (100% - 12px) * ${progress})`
+  return {
+    background: `linear-gradient(to right, #1e1a16 ${filled}, rgba(30, 26, 22, 0.18) ${filled}) center / 100% 3px no-repeat`,
+  }
+}
 
 function clock(seconds: number) {
   const whole = Math.floor(seconds)
@@ -19,13 +32,14 @@ function clock(seconds: number) {
 }
 
 export function MusicTab({ warm }: { warm: boolean }) {
-  const { status, trackId, muted, musicMuted, position, duration } = usePlayer()
+  const { status, trackId, muted, musicMuted, volume, position, duration } = usePlayer()
+  const adjustable = useAdjustableVolume()
   const silent = muted || musicMuted
+  const level = silent ? 0 : volume
   const artwork = useRef<HTMLDivElement>(null)
   const current = tracks.find((track) => track.id === trackId) ?? tracks[0]
   const wantsPlay = status === "playing" || status === "loading"
   const progress = duration > 0 ? Math.min(1, Math.round(position) / duration) : 0
-  const filled = `calc(6px + (100% - 12px) * ${progress})`
 
   useEffect(() => {
     if (artwork.current) player.mount(artwork.current)
@@ -80,15 +94,8 @@ export function MusicTab({ warm }: { warm: boolean }) {
           value={Math.round(position)}
           disabled={duration === 0}
           onChange={(e) => player.seek(Number(e.target.value))}
-          style={{
-            background: `linear-gradient(to right, #1e1a16 ${filled}, rgba(30, 26, 22, 0.18) ${filled}) center / 100% 3px no-repeat`,
-          }}
-          className={cn(
-            "mt-3 block h-5 w-full appearance-none rounded-sm",
-            "[&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#1e1a16]",
-            "[&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#1e1a16]",
-            focusRing,
-          )}
+          style={rail(progress)}
+          className={cn(slider, "mt-3 w-full")}
         />
         <div className="mt-1 flex justify-between text-[14px] tabular-nums text-[#453e33]">
           <span>{clock(position)}</span>
@@ -119,21 +126,43 @@ export function MusicTab({ warm }: { warm: boolean }) {
               <SkipForward aria-hidden className="size-5" fill="currentColor" strokeWidth={1.5} />
             </button>
           </div>
-          <button
-            type="button"
-            aria-label={silent ? "Unmute music" : "Mute music"}
-            onClick={() => {
-              if (muted) player.setMuted(false)
-              player.setMusicMuted(!silent)
-            }}
-            className={cn(iconButton, "justify-self-end")}
-          >
-            {silent ? (
-              <VolumeX aria-hidden className="size-5" strokeWidth={1.75} />
-            ) : (
-              <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
+          <div
+            className={cn(
+              "flex items-center justify-self-end",
+              adjustable && "@max-3xl:col-span-3 @max-3xl:mt-2 @max-3xl:w-full",
             )}
-          </button>
+          >
+            <button
+              type="button"
+              aria-label={silent ? "Unmute music" : "Mute music"}
+              onClick={() => {
+                if (muted) player.setMuted(false)
+                player.setMusicMuted(!silent)
+              }}
+              className={cn(iconButton, "shrink-0")}
+            >
+              {silent ? (
+                <VolumeX aria-hidden className="size-5" strokeWidth={1.75} />
+              ) : (
+                <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
+              )}
+            </button>
+            {adjustable ? (
+              <input
+                type="range"
+                autoComplete="off"
+                aria-label="Volume"
+                aria-valuetext={`${level}%`}
+                min={0}
+                max={100}
+                step={1}
+                value={level}
+                onChange={(e) => player.setVolume(Number(e.target.value))}
+                style={rail(level / 100)}
+                className={cn(slider, "w-20 @max-3xl:w-auto @max-3xl:min-w-0 @max-3xl:flex-1")}
+              />
+            ) : null}
+          </div>
         </div>
       </section>
 
