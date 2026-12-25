@@ -281,12 +281,12 @@ def covered(name, size):
             lo, hi = np.maximum(np.ceil(q.min(0) - 1e-3), 0).astype(int), np.minimum(np.floor(q.max(0) + 1e-3), size - 1).astype(int)
             a, b, c = q; area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
             if (hi < lo).any() or abs(area) < 1e-9:
-                slim.append(q.mean(0)); continue
+                slim.append((n, t.polygon_index, q.mean(0))); continue
             x, y = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1))
             u = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area
             v = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / area
             inside = (u > -1e-4) & (v > -1e-4) & (u + v < 1.0001)
-            if not inside.any(): slim.append(q.mean(0))
+            if not inside.any(): slim.append((n, t.polygon_index, q.mean(0)))
             mask[y[inside], x[inside]] = True
             if n in ("wall", "floor", "desk"): flat[y[inside], x[inside]] = True
     core = flat & np.roll(flat, 1, 0) & np.roll(flat, -1, 0) & np.roll(flat, 1, 1) & np.roll(flat, -1, 1)
@@ -295,16 +295,44 @@ def covered(name, size):
         for dy in (-1, 0, 1): inner |= np.roll(core, (dy, dx), (0, 1))
     mask &= ~(flat & inner) | core
     near = mask.copy(); near[1:] |= mask[:-1]; near[:-1] |= mask[1:]; near[:, 1:] |= mask[:, :-1]; near[:, :-1] |= mask[:, 1:]
-    for x, y in np.clip(np.round(slim), 0, size - 1).astype(int) if slim else ():
-        if not near[y, x]: mask[y, x] = True
-    return mask
+    texel = lambda q: tuple(np.clip(np.round(q), 0, size - 1).astype(int))
+    borrowed, around = {}, {}
+    for n, face, q in slim:
+        x, y = texel(q)
+        if near[y, x] or (y, x) in borrowed: continue
+        if n not in around:
+            around[n] = {}
+            for f in bpy.data.objects[n].data.polygons:
+                for v in f.vertices: around[n].setdefault(v, []).append(f.index)
+        source = touching(bpy.data.objects[n].data, around[n], face, mask, size, texel)
+        if source: borrowed[y, x] = source
+    return mask, borrowed
+
+
+def touching(me, around, face, mask, size, texel):
+    uv, seen, start = me.uv_layers["bake"].data, me.attributes["seen"].data, me.polygons[face]
+    ring, met = {face}, {face}
+    for _ in range(4):
+        found = []
+        for f in (me.polygons[i] for i in ring):
+            for v in f.vertices:
+                for g in (me.polygons[i] for i in around[v]):
+                    if not seen[g.index].value: continue
+                    corners = {w: np.array(uv[l].uv) * size - .5 for w, l in zip(g.vertices, g.loop_indices)}
+                    inward = np.mean(list(corners.values()), 0) - corners[v]
+                    x, y = texel(corners[v] + inward * min(1, 2 / max(np.hypot(*inward), 1e-9)))
+                    if mask[y, x]: found.append((round(g.normal.dot(start.normal), 4), -g.index, (y, x)))
+        if found: return max(found)[2]
+        ring = {i for f in ring for v in me.polygons[f].vertices for i in around[v]} - met; met |= ring
+    return None
 
 
 def seams(name, work, reach=8):
     for path in (Path(work) / f"{name}.png", Path(work) / f"{name}-off.png"):
         i = bpy.data.images.load(str(path)); i.colorspace_settings.name = "Non-Color"; size = i.size[0]
         px = np.empty(size * size * i.channels, np.float32); i.pixels.foreach_get(px); px = px.reshape(size, size, i.channels)
-        known = covered(name, size); before = px.copy()
+        known, borrowed = covered(name, size); before = px.copy()
+        for at, source in borrowed.items(): px[at] = px[source]; known[at] = True
         for _ in range(reach):
             total, count = np.zeros_like(px), np.zeros((size, size, 1), np.float32)
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
