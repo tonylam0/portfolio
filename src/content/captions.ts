@@ -7,7 +7,10 @@ export const captions: Record<SubjectId, string[]> = {
     "There are also some colored BIC pens for finer colored drawings",
     "and a Muji pen my friend gave me",
   ],
-  rotring: ["The rotring 600", "All metal, and built for drafting"],
+  rotring: [
+    "The rotring 600 is my prized possession",
+    "I really like the build quality and the weight of the pencil",
+  ],
   crime: [
     "This has been my “dream” book for a while",
     "I’ve tried to read it a few times and dropped it each time",
