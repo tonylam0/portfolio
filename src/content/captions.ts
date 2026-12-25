@@ -8,7 +8,7 @@ export const captions: Record<SubjectId, string[]> = {
     "and a Muji pen my friend gave me",
   ],
   rotring: [
-    "The rotring 600 is my prized possession",
+    "This rotring 600 is my prized possession",
     "I really like the build quality and the weight of the pencil",
   ],
   crime: [
