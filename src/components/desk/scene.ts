@@ -244,6 +244,8 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     },
   })
   const base: Pose = { at: new Vector3(), turn: new Quaternion(), tan: 1, near: NEAR }
+  let homeTan = 1
+  let goalTan = 1
   const origin: StillPose = { at: new Vector3(), look: new Vector3(), turn: new Quaternion(), tan: 1, near: NEAR }
   const travel = { t: 1, time: 1, held: 0 }
   let framed: StillPose | null = null
@@ -312,8 +314,8 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     camera.aspect = width / height
     const wide = Math.tan(MathUtils.degToRad(HOME.fov / 2)) * HOME.aspect
     const fov = MathUtils.radToDeg(2 * Math.atan(wide / camera.aspect))
-    base.tan = Math.tan(MathUtils.degToRad(MathUtils.clamp(fov, 34, 52) / 2))
-    const seen = base.tan * camera.aspect
+    homeTan = Math.tan(MathUtils.degToRad(MathUtils.clamp(fov, 34, 52) / 2))
+    const seen = homeTan * camera.aspect
     turn = YAW + Math.max(0, Math.atan(wide) - Math.atan(seen))
     const cardTan = frameTan(Math.tan(MathUtils.degToRad(shots.egg3.fov / 2)), shots.egg3.wide)
     const across = Math.max(CARD.least, (CARD.width / CARD.away / 2 / cardTan) * height)
@@ -325,17 +327,21 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   const forward = new Vector3()
   const goalAt = new Vector3()
   const goalLook = new Vector3()
+  const laptopEye = new Vector3(...shots.laptop.at)
   const aim = () => {
     const x = look.x
     const y = look.y
     goalAt.copy(HOME.at)
     goalLook.copy(HOME.look)
+    goalTan = homeTan
     if (view.kind === "laptop") {
       const right_ = quad[1].clone().sub(quad[0])
       const down = quad[3].clone().sub(quad[0])
       const normal = down.clone().cross(right_).normalize()
       goalLook.copy(quad[0]).add(quad[2]).multiplyScalar(0.5)
-      goalAt.copy(goalLook).addScaledVector(normal, fit(right_.length(), down.length(), 0.86))
+      const reach = goalLook.distanceTo(laptopEye)
+      goalAt.copy(goalLook).addScaledVector(normal, reach)
+      goalTan = Math.max(down.length() / 2, right_.length() / 2 / camera.aspect) / reach / 0.86
       return
     }
     forward.copy(goalLook).sub(goalAt)
@@ -344,9 +350,6 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     const pitch = Math.asin(forward.y / distance) + y * PITCH
     forward.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch))
     goalLook.copy(goalAt).addScaledVector(forward, distance)
-  }
-  const fit = (w: number, h: number, fill: number) => {
-    return Math.max(h / 2, w / 2 / camera.aspect) / base.tan / fill
   }
 
   const upright = new Matrix4()
@@ -429,6 +432,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     const pace = ease(view.kind === "desk" ? (drag?.held && drag.moved ? 24 : 6) : 4.8)
     at.lerp(goalAt, pace)
     target.lerp(goalLook, pace)
+    base.tan += (goalTan - base.tan) * pace
     const close = frameCamera(dt)
 
     const lit = lampOn && onReady ? 1 : 0
@@ -518,7 +522,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
       from.copy(camera.position)
       facing.copy(camera.quaternion)
       update(Math.min(active ? gap / 1000 : 1 / 60, 0.1))
-      if (from.distanceTo(camera.position) > 2e-4 || facing.angleTo(camera.quaternion) > 3e-4) {
+      if (from.distanceTo(camera.position) > 2e-4 || facing.angleTo(camera.quaternion) > 3e-4 || Math.abs(goalTan - base.tan) > 1e-3) {
         moved = now
         awake = Math.max(awake, now + SETTLE + 60)
       }
@@ -642,6 +646,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   resize()
   aim()
   at.copy(goalAt)
+  base.tan = goalTan
   target.copy(goalLook)
   update(0)
   renderer.render(scene, camera)

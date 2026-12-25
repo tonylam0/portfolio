@@ -42,7 +42,7 @@ export const captions: Record<SubjectId, string[]> = {
   ],
   kungfu: [
     "My favorite movie of all time, and it’s not close",
-    "I’ve loved this movie for as long as I can remember",
+    "I’ve loved Kung Fu Panda for as long as I can remember",
     "and I’ve rewatched each movie at least a dozen times",
   ],
   goals: [

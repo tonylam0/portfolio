@@ -1090,19 +1090,33 @@ def banner(cx, cz):
     p.done(density=1.9)
 
 
+def off_paper(x, z, edge):
+    inside, near = False, 1e9
+    for (ax, az), (bx, bz) in zip(edge, edge[1:] + edge[:1]):
+        if (az > z) != (bz > z) and x < ax + (z - az) / (bz - az) * (bx - ax): inside = not inside
+        k = max(0, min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / max((bx - ax) ** 2 + (bz - az) ** 2, 1e-12)))
+        near = min(near, math.hypot(x - ax - k * (bx - ax), z - az - k * (bz - az)))
+    return 0 if inside else near
+
+
+def drape(t):
+    t = max(0, min(1, t - .15))
+    return 1 - t * t * (3 - 2 * t)
+
+
 def wall_things():
     paperback = mat("sheet_back", "#d8ceb8", .9)
 
-    def flat(name, w, h, x, z, img, tilt, curl, density, y=WALL_Y - .0015):
+    def flat(name, w, h, x, z, img, tilt, curl, density, y=WALL_Y - .0015, pinned=False):
         p = Part(name)
         m = mat(name, rough=.55, image=img)
         def f(u, v):
             a, b = (u - .5) * w, (v - .5) * h
-            c = curl * (max(0, abs(u - .5) * 2 - .55) ** 2 * (1 + v)) * 2
+            c = curl * (max(0, abs(u - .5) * 2 - .55) ** 2 * (max(0, 1 - v / .8) if pinned else 1 + v)) * 2
             return (a * math.cos(tilt) - b * math.sin(tilt) + x, y - c - .0004, a * math.sin(tilt) + b * math.cos(tilt) + z)
         p.sheet(f, 14, 6, m)
         p.done(density=density)
-    flat("igor", .310, .310, .180, .4915, "igor.png", rad(-.4), .003, 2.1)
+    flat("igor", .310, .310, .180, .4915, "igor.png", rad(-.4), .003, 2.1, pinned=True)
     flat("goals", .129, .0992, .2480, .2640, "goals.png", rad(.7), .003, 5.5)
     flat("photo", .062, .0987, .3530, .2640, "photo.png", rad(-.9), .002, 5.5)
     banner(.6345, .4915)
@@ -1136,9 +1150,17 @@ def wall_things():
     p.done(density=2.6)
     under = [v for u, v in outline if v > .5 and abs(u - .5) < .018 / W]
     torn = .2640 + (sum(under) / len(under) - .5) * H + .0045
+    papers = [[(x + a * math.cos(t) - b * math.sin(t), z + a * math.sin(t) + b * math.cos(t)) for a, b in ((-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2))]
+              for w, h, x, z, t in ((.310, .310, .180, .4915, rad(-.4)), (.129, .0992, .2480, .2640, rad(.7)), (.062, .0987, .3530, .2640, rad(-.9)))]
+    torn_paper = [((M @ Vector(((u - .5) * W, (v - .5) * H, 0))).x, (M @ Vector(((u - .5) * W, (v - .5) * H, 0))).z) for u, v in outline]
     tape = Part("tape"); tm = mat("tape", "#eadcb4", .5)
-    for x, z, a in ((.036, .636, 42), (.324, .636, -42), (.097, torn, 6), (.248, .312, -3), (.353, .312, 2)):
-        tape.box((.036, .0003, .013), (0, 0, 0), tm, 0, rot=Matrix.Translation((x, WALL_Y - .0045, z)) @ Matrix.Rotation(rad(a), 4, "Y") @ Matrix.Translation((0, 0, -.0065)))
+    for x, z, a, paper, lift in ((.036, .636, 42, papers[0], .0019), (.324, .636, -42, papers[0], .0019), (.097, torn, 6, torn_paper, .0035), (.248, .312, -3, papers[1], .0019), (.353, .312, 2, papers[2], .0019)):
+        c, s = math.cos(rad(a)), math.sin(rad(a))
+        def stuck_down(u, v):
+            p, q = (u - .5) * .036, (v - .5) * .013
+            px, pz = x + p * c + q * s, z - p * s + q * c
+            return px, WALL_Y - .00015 - lift * drape(off_paper(px, pz, paper) / (2.2 * lift)), pz
+        tape.sheet(stuck_down, 36, 13, tm)
     tape.done(density=.8)
 
 
