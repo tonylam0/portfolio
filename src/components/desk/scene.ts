@@ -109,21 +109,23 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     return t
   }
   const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-  const [model, room, left, right, stacked, city, page] = await Promise.all([
+  const [model, room, curtain, left, right, stacked, city, page] = await Promise.all([
     unpack("desk.bin").then((data) => gltf.parseAsync(data, "")),
     image(`room-off${tier}`),
+    image(`curtain-off${tier}`),
     image(`left-off${tier}`),
     image(`right-off${tier}`),
     image(`books-off${tier}`),
     image("city", true),
     image(`laptop${tier}`),
   ])
-  const atlas: Record<string, Texture> = { atlas_room: room, atlas_left: left, atlas_right: right, atlas_books: stacked }
+  const atlas: Record<string, Texture> = { atlas_room: room, atlas_curtain: curtain, atlas_left: left, atlas_right: right, atlas_books: stacked }
   page.colorSpace = NoColorSpace
   const lamp = { value: 0 }
   const cast = createCast()
   const on: Record<string, LampOn> = {
     atlas_room: { map: { value: null }, lamp, cast: cast.uniforms, room: true },
+    atlas_curtain: { map: { value: null }, lamp, cast: cast.uniforms, room: true },
     atlas_left: { map: { value: null }, lamp, cast: cast.uniforms },
     atlas_right: { map: { value: null }, lamp, cast: cast.uniforms },
     atlas_books: { map: { value: null }, lamp, cast: cast.uniforms },
@@ -158,7 +160,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
       return
     }
     const sheet = (o.material as MeshBasicMaterial).name
-    if (sheet !== "atlas_room") loose.push(o)
+    if (sheet !== "atlas_room" && sheet !== "atlas_curtain") loose.push(o)
     const sunk = { value: 0 }
     o.userData.sunk = sunk
     o.material = graded(new MeshBasicMaterial({ map: atlas[sheet], toneMapped: false }), { on: { ...on[sheet], sunk } })
@@ -653,9 +655,9 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   glass.draw(camera, 0)
   ask()
 
-  void Promise.all([image(`room${tier}`), image(`left${tier}`), image(`right${tier}`), image(`books${tier}`)])
+  void Promise.all([image(`room${tier}`), image(`curtain${tier}`), image(`left${tier}`), image(`right${tier}`), image(`books${tier}`)])
     .then(async (lit) => {
-      ;[on.atlas_room.map.value, on.atlas_left.map.value, on.atlas_right.map.value, on.atlas_books.map.value] = lit
+      ;[on.atlas_room.map.value, on.atlas_curtain.map.value, on.atlas_left.map.value, on.atlas_right.map.value, on.atlas_books.map.value] = lit
       for (const t of lit) {
         await new Promise((resolve) => setTimeout(resolve, 60))
         if (disposed) return lit.forEach((t) => t.dispose())
@@ -711,7 +713,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
       scene.traverse((o) => {
         if (o instanceof Mesh) o.geometry.dispose()
       })
-      for (const t of [room, left, right, stacked, page, glow, ...Object.values(on).map((o) => o.map.value)]) t?.dispose()
+      for (const t of [room, curtain, left, right, stacked, page, glow, ...Object.values(on).map((o) => o.map.value)]) t?.dispose()
       renderer.dispose()
     },
   }

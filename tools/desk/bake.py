@@ -4,13 +4,15 @@ import bmesh, bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build, common
 from layout import ROOM
 
 ATLAS = {
-    "room": ROOM,
+    "room": [n for n in ROOM if n != "curtain"],
+    "curtain": ["curtain"],
     "left": ["lamp", "plant", "journal", "pens"],
     "books": [f"book_{b[0]}" for b in (*build.BOOKS, build.READING)],
     "right": ["macbook", "fieldnotes", "rotring", "camera", "sketchbook", "hichew"],
@@ -159,7 +161,51 @@ def weight(share, isl, me):
     return HIDDEN if not total else .45 if total < .5 else 1
 
 
+def hang(o):
+    me = o.data; bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
+    lay = bm.loops.layers.uv.get("bake") or bm.loops.layers.uv.new("bake")
+    left, panels, rod = set(bm.faces), [], []
+    while left:
+        part, todo = set(), [left.pop()]
+        while todo:
+            f = todo.pop(); part.add(f)
+            for g in {g for e in f.edges for g in e.link_faces} & left: left.discard(g); todo.append(g)
+        (panels if len(part) > 100 else rod).append(part)
+    spread = []
+    for part in panels:
+        verts = {v for f in part for v in f.verts}; low = min(v.co.z for v in verts)
+        hem = {v for v in verts if v.co.z - low < 1e-5}
+        ends = [v for v in hem if sum(e.other_vert(v) in hem for e in v.link_edges) == 1]
+        v, along, at = min(ends, key=lambda v: v.co.x), {}, 0
+        while v:
+            column = v
+            while column:
+                along[column] = at; up = [e.other_vert(column) for e in column.link_edges if e.other_vert(column).co.z > column.co.z + 1e-4]
+                column = up[0] if up else None
+            nxt = [e for e in v.link_edges if e.other_vert(v) in hem and e.other_vert(v) not in along]
+            if not nxt: break
+            at += nxt[0].calc_length(); v = nxt[0].other_vert(v)
+        assert len(along) == len(verts), "curtain columns missed some cloth"
+        spread.append((part, along, at, low, max(v.co.z for v in verts)))
+    total, start = sum(s[2] for s in spread), .01
+    for part, along, wide, low, high in spread:
+        span = (.98 - .02 * (len(spread) - 1)) * wide / total
+        for f in part:
+            for l in f.loops: l[lay].uv = (start + span * along[l.vert] / wide, .08 + .91 * (l.vert.co.z - low) / (high - low))
+        start += span + .02
+    pipe = [f for part in rod for f in part]
+    for i, f in enumerate(pipe):
+        ordered = sorted(f.loops, key=lambda l: l.vert.co.x); middle = (ordered[0].vert.co.x + ordered[-1].vert.co.x) / 2
+        tall = sum((l.vert.co.z for l in f.loops)) / len(f.loops)
+        for l in f.loops: l[lay].uv = (.99 if l.vert.co.x > middle else .01, (.005 + .06 * (i + (.75 if l.vert.co.z > tall else .25)) / len(pipe)))
+    bm.to_mesh(me); bm.free()
+
+
 def unwrap(obs, seen):
+    if [o.name for o in obs] == ["curtain"]:
+        hang(obs[0]); me = obs[0].data
+        me.uv_layers.active = me.uv_layers["bake"]; me.uv_layers["bake"].active_render = True
+        return
     for o in obs:
         me = o.data
         me.uv_layers.active = me.uv_layers.new(name="bake")
@@ -327,19 +373,66 @@ def touching(me, around, face, mask, size, texel):
     return None
 
 
+def shown(size):
+    o = bpy.data.objects["curtain"]; me = o.data; uv = me.uv_layers["bake"].data
+    eye = o.matrix_world.inverted() @ bpy.context.scene.camera.matrix_world.translation
+    tree = BVHTree.FromPolygons([v.co for v in me.vertices], [f.vertices[:] for f in me.polygons])
+    out = np.zeros((size, size), bool)
+    for f in me.polygons:
+        q = [uv[l].uv * size for l in f.loop_indices]; p = [me.vertices[v].co for v in f.vertices]
+        flat = [Vector((a.x, a.y, 0)) for a in q]
+        for y in range(int(min(a.y for a in q)), int(max(a.y for a in q)) + 1, 2):
+            for x in range(int(min(a.x for a in q)), int(max(a.x for a in q)) + 1):
+                if x >= size or y >= size: continue
+                w = poly_3d_calc(flat, Vector((x + .5, y + .5, 0)))
+                if min(w) < -1e-3: continue
+                at = sum((c * k for c, k in zip(p, w)), Vector()); way = at - eye
+                hit = tree.ray_cast(eye, way.normalized())
+                if hit[3] is None or hit[3] > way.length - 6e-4: out[y:y + 2, x] = True
+    return out
+
+
+def bevels(px, size):
+    me = bpy.data.objects["window"].data; uv = me.uv_layers["bake"].data; edges = {}
+    corner = lambda f: {v: np.array(uv[l].uv) * size for v, l in zip(f.vertices, f.loop_indices)}
+    for f in me.polygons:
+        for e in f.edge_keys: edges.setdefault(e, []).append(f)
+    texel = lambda q: tuple(np.clip(np.floor(q), 0, size - 1).astype(int)[::-1])
+    for f in me.polygons:
+        slim = corner(f)
+        if np.ptp(list(slim.values()), 0).min() > 1.5: continue
+        for e in f.edge_keys:
+            for g in edges[e]:
+                wide = corner(g)
+                if g == f or np.ptp(list(wide.values()), 0).min() < 4 or max(np.abs(slim[v] - wide[v]).max() for v in e) > .01: continue
+                a, b = slim[e[0]], slim[e[1]]
+                across, inward = (np.mean(list(c.values()), 0) - (a + b) / 2 for c in (slim, wide))
+                step = inward / np.hypot(*inward) * 1.5
+                for t in np.linspace(0, 1, int(np.hypot(*(b - a))) * 2 + 2):
+                    edge = a + (b - a) * t; to, source = texel(edge + across), texel(edge + step)
+                    if px[to][:3].max() < .75 * px[source][:3].max(): px[to] = px[source] * .9
+
+
 def seams(name, work, reach=8):
     for path in (Path(work) / f"{name}.png", Path(work) / f"{name}-off.png"):
         i = bpy.data.images.load(str(path)); i.colorspace_settings.name = "Non-Color"; size = i.size[0]
         px = np.empty(size * size * i.channels, np.float32); i.pixels.foreach_get(px); px = px.reshape(size, size, i.channels)
         known, borrowed = covered(name, size); before = px.copy()
         for at, source in borrowed.items(): px[at] = px[source]; known[at] = True
-        for _ in range(reach):
+        if name == "room": bevels(px, size)
+        if name == "curtain":
+            known &= shown(size) & (px[..., :3].max(2) > .05)
+            for _ in range(4): known &= np.roll(known, 1, 0) & np.roll(known, -1, 0) & np.roll(known, 1, 1) & np.roll(known, -1, 1)
+        for _ in range(90 if name == "curtain" else reach):
             total, count = np.zeros_like(px), np.zeros((size, size, 1), np.float32)
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 near = np.roll(known, (dy, dx), (0, 1))[..., None]
                 total += np.roll(px, (dy, dx), (0, 1)) * near; count += near
             grow = ~known & (count[..., 0] > 0)
             px[grow] = (total / np.maximum(count, 1))[grow]; known |= grow
+        if name == "curtain":
+            cloth = px[int(.08 * size):int(.99 * size)]; tall = np.pad(cloth, ((24, 24), (0, 0), (0, 0)), "edge")
+            cloth[:] = sum(tall[k:k + len(cloth)] for k in range(49)) / 49
         i.pixels.foreach_set(px.ravel()); i.filepath_raw = str(path); i.file_format = "PNG"; i.save()
         print("BAKED seams", path.name, f"{100 * (np.abs(px - before).max(2) > .1).mean():.2f}% of texels changed")
 
