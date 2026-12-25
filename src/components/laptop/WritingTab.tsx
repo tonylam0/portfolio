@@ -3,10 +3,6 @@
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 
-export function blogUrl(path: string) {
-  return new URL(path, "https://tonylam.marginplace.com").href
-}
-
 function localPath(path: string) {
   return `/blog${path === "/" ? "/index" : path}.html`
 }

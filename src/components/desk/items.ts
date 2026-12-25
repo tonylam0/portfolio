@@ -65,7 +65,7 @@ export const items: Record<ItemId, Item> = {
   egg3: { label: "Easter egg #3", meshes: ["egg3"] },
 }
 
-export const photoPage =
+const photoPage =
   "https://commons.wikimedia.org/wiki/File:Roanoke_City_(Virginia)_from_Mill_Mountain_Star_at_Dusk.jpg"
 
 export const pages: Partial<Record<ItemId, string>> = { credit: photoPage, marginplace: "https://marginplace.com" }

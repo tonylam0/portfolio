@@ -18,11 +18,12 @@ import {
   Volume2,
   X,
 } from "lucide-react"
-import { player, usePlayer } from "@/lib/player"
+import { blogUrl } from "@/lib/blog"
+import { usePlayer } from "@/lib/player"
 import { cn } from "@/lib/utils"
 import { Dock } from "./Dock"
 import { MusicTab } from "./MusicTab"
-import { WritingTab, blogUrl } from "./WritingTab"
+import { WritingTab } from "./WritingTab"
 
 export type LaptopTab = "writing" | "music"
 
@@ -52,7 +53,7 @@ function Address({ url }: { url: string }) {
   const { protocol, host, pathname } = new URL(url)
   return (
     <span className="truncate text-[#a39cab]">
-      {protocol}//<span className="text-[#f7f4fb]">{host}</span>
+      {`${protocol}//`}<span className="text-[#f7f4fb]">{host}</span>
       {pathname}
     </span>
   )

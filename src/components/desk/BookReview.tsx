@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react"
 import { Instrument_Serif, Source_Serif_4 } from "next/font/google"
 import { ArrowUpRight } from "lucide-react"
-import { blogUrl } from "@/components/laptop/WritingTab"
+import { blogUrl } from "@/lib/blog"
 import { loadReview, type Review } from "@/lib/reviews"
 import { cn } from "@/lib/utils"
 import { books, items, type BookId } from "./items"

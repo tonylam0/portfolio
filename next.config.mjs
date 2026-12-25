@@ -10,20 +10,16 @@ const nextConfig = {
   env: { DESK_VERSION: desk.digest("hex").slice(0, 12) },
   reactStrictMode: true,
   devIndicators: false,
+  turbopack: { root: import.meta.dirname },
   async headers() {
     if (process.env.NODE_ENV !== "production") return []
     return [
       { source: "/desk/:file*", has: [{ type: "query", key: "v" }], headers: [kept] },
       { source: "/blog/assets/:file*", headers: [kept] },
-      { source: "/:dir(covers|projects)/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+      { source: "/covers/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
     ]
   },
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "**" },
-    ],
-  },
-};
+}
 
-export default nextConfig;
+export default nextConfig
 

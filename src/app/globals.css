@@ -1,66 +1,19 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-
-@custom-variant dark (&:is(.dark *));
-
-:root {
-  --background: #f0ebe3;
-  --foreground: #1e1a16;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #1e1a16;
-  --primary-foreground: #f0ebe3;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: #1e1a16;
-  --accent-foreground: #f0ebe3;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #1e1a16;
-  --radius: 0.625rem;
-}
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: oklch(0.922 0 0);
+    outline-color: color-mix(in oklab, #1e1a16 50%, transparent);
   }
 
   html {
-    @apply font-sans;
     height: 100%;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
 
   body {
@@ -71,7 +24,6 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow-x: hidden;
   }
-
 }
 
 .desk-film {
@@ -123,90 +75,6 @@
 .screen-tooth {
   background: url("/desk/grain.png") 0 0 / 144px;
   opacity: 0.2;
-}
-
-.nav-link {
-  position: relative;
-  display: block;
-  width: fit-content;
-  font-size: 12px;
-  color: #6a6050;
-  text-decoration: none;
-  background: none;
-  border: none;
-  padding: 0;
-  line-height: 1.6;
-  transition: color 200ms ease;
-}
-
-.nav-link::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: #1e1a16;
-  transition: width 250ms ease-out;
-}
-
-.nav-link:hover {
-  color: #1e1a16;
-}
-
-.nav-link:hover::after {
-  width: 100%;
-}
-
-.project-link {
-  position: relative;
-  display: inline-block;
-  width: fit-content;
-}
-
-.project-link::after {
-  content: "";
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: rgba(30, 26, 22, 0.7);
-  transition: width 250ms ease-out;
-}
-
-.group:hover .project-link::after,
-.group:focus-visible .project-link::after {
-  width: 100%;
-}
-
-.modal-input {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid rgba(30, 26, 22, 0.14);
-  border-radius: 0;
-  padding: 8px 0;
-  font-size: 13px;
-  font-family: inherit;
-  color: #1e1a16;
-  outline: none;
-  letter-spacing: -0.011em;
-  box-shadow: inset 0 -1px 0 rgba(30, 26, 22, 0);
-  transition: border-color 180ms ease, box-shadow 180ms ease, color 180ms ease;
-}
-
-.modal-input::placeholder {
-  color: rgba(106, 96, 80, 0.46);
-}
-
-.modal-input:focus {
-  border-bottom-color: rgba(95, 168, 152, 0.62);
-  box-shadow: inset 0 -2px 0 rgba(95, 168, 152, 0.72);
-}
-
-.modal-input:hover {
-  border-bottom-color: rgba(30, 26, 22, 0.22);
 }
 
 .laptop :is(button, a, [type="range"]):not(:disabled) {

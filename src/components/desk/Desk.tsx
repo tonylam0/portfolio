@@ -125,9 +125,7 @@ export function Desk() {
       })
       .catch((error) => {
         console.error(error)
-        if (!gone) {
-          setStatus("flat")
-        }
+        if (!gone) setStatus("flat")
       })
     return () => {
       gone = true
@@ -187,7 +185,8 @@ export function Desk() {
   const laptopOpen = flat || (atLaptop && (sheet || arrived))
   const full = flat || (sheet && atLaptop)
   const docked = full && sheet
-  const audible = !muted
+  const onSubject = (view.kind === "laptop" && hovered === "laptop") || (view.kind === "item" && hovered === view.id)
+  const tipId = view.kind === "book" || onSubject ? null : hovered
   const clickable = view.kind === "book" ? hovered === null : hovered !== null || view.kind !== "desk"
 
   return (
@@ -283,7 +282,7 @@ export function Desk() {
         )}
       </div>
 
-      {flat ? null : <HoverTip ref={tip} id={view.kind === "desk" || (view.kind === "laptop" && hovered !== "laptop") || (view.kind === "item" && hovered !== view.id) ? hovered : null} />}
+      {flat ? null : <HoverTip ref={tip} id={tipId} />}
       {flat ? null : <Caption id={view.kind === "item" ? view.id : null} />}
 
       {reading ? (
@@ -333,14 +332,14 @@ export function Desk() {
           type="button"
           aria-label="Sound"
           onPointerEnter={player.warm}
-          aria-pressed={audible}
+          aria-pressed={!muted}
           onClick={() => player.setMuted(!muted)}
           className={cn(roundButton, "bottom-4 right-4")}
         >
-          {audible ? (
-            <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
-          ) : (
+          {muted ? (
             <VolumeX aria-hidden className="size-5" strokeWidth={1.75} />
+          ) : (
+            <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
           )}
         </button>
       )}

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
 import { openerId, tracks } from "@/content/tracks"
 
-export type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "blocked"
+type PlayerStatus = "idle" | "loading" | "playing" | "paused" | "blocked"
 
 export type PlayerState = {
   status: PlayerStatus
