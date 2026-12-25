@@ -18,7 +18,7 @@ export function Caption({ id }: { id: SubjectId | null }) {
           key={edge}
           aria-hidden
           className={cn(
-            "pointer-events-none absolute inset-x-0 z-20 h-[var(--letterbox)] bg-black transition-transform duration-[1400ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none",
+            "pointer-events-none absolute inset-x-0 z-20 h-[var(--letterbox)] bg-black transition-transform duration-[1400ms] ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none pointer-coarse:hidden",
             edge,
             id ? "translate-y-0" : edge === "top-0" ? "-translate-y-full" : "translate-y-full",
           )}

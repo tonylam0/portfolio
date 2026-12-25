@@ -1,3 +1,4 @@
+ROOM = ["wall", "floor", "desk", "window", "credit", "curtain", "igor", "kungfu", "goals", "photo", "ripped", "tape", "egg1", "egg2", "egg3"]
 BOOKS = [
     ("vagabond", 0.146, 0.222, 0.042, 4, 0.000),
     ("goggins", 0.152, 0.229, 0.029, -9, 0.007),

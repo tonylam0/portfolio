@@ -3,17 +3,22 @@ import { castFunctions, type Cast } from "./still"
 
 export type Shelf = { place: { value: Matrix4 }; kept: { value: number }; lamp: { value: number }; cast: Cast }
 
-export type LampOn = { map: { value: Texture | null }; lamp: { value: number }; cast: Cast; sunk?: { value: number } }
+export type LampOn = { map: { value: Texture | null }; lamp: { value: number }; cast: Cast; sunk?: { value: number }; room?: boolean }
 
 export const gradeFunction = `
-  vec3 grade(vec3 c, float amount) {
-    float l = dot(c, vec3(.2126, .7152, .0722));
-    float red = smoothstep(.02, .30, c.r - max(c.g, c.b) - .10 * c.r);
-    float high = smoothstep(.45, .95, l);
-    vec3 x = mix(vec3(l), c, .50 + .62 * red) * (.50 + .46 * smoothstep(.30, .95, l));
-    x *= mix(vec3(1.13, .945, .80), vec3(1.05, .97, .84), high);
-    vec3 lift = vec3(.085, .066, .050);
-    return clamp(mix(c, x * (1. - lift) + lift, amount), 0., 1.);
+  vec3 grade(vec3 c, float amount, float lit) {
+    const vec3 weights = vec3(.2126, .7152, .0722);
+    vec3 b = clamp(c * 1.06, 0., 1.);
+    float l = dot(b, weights);
+    vec3 x = mix(vec3(l), b, .62);
+    float low = clamp(1. - l / .28, 0., 1.);
+    float high = clamp((l - .35) / .5, 0., 1.);
+    x *= low * vec3(1.20, .82, 1.02) + (1. - low - high) * vec3(1.16, .88, .92) + high * vec3(1.06, .94, .90);
+    vec3 lift = vec3(.050, .022, .040);
+    x = clamp(x * (1. - lift) + lift, 0., 1.);
+    x = mix(vec3(dot(x, weights)), x, .80);
+    x *= 1. - .13 * lit;
+    return mix(c, x, amount);
   }
 `
 
@@ -29,7 +34,7 @@ export function graded(material: MeshBasicMaterial, { on, shelf, strength = { va
         .replace("void main() {", "uniform float sunk;\nvarying vec3 vPlace;\nvoid main() {")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvPlace = (modelMatrix * vec4(transformed, 1.)).xyz;\nvPlace.y -= sunk;")
       shader.fragmentShader = shader.fragmentShader
-        .replace("void main() {", `uniform sampler2D onMap;\nuniform float lamp;\n${castFunctions}\nvoid main() {`)
+        .replace("void main() {", `${on.room ? "#define ROOM\n" : ""}uniform sampler2D onMap;\nuniform float lamp;\n${castFunctions}\nvoid main() {`)
         .replace("#include <map_fragment>", `
           clearView();
           vec2 dx = dFdx(vMapUv);
@@ -70,8 +75,8 @@ export function graded(material: MeshBasicMaterial, { on, shelf, strength = { va
     }
     shader.fragmentShader = shader.fragmentShader
       .replace("void main() {", `${gradeFunction}\nuniform float strength;\nvoid main() {`)
-      .replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\ngl_FragColor.rgb = grade(gl_FragColor.rgb, strength);")
+      .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>\ngl_FragColor.rgb = grade(gl_FragColor.rgb, strength, ${on || shelf ? "lamp" : "0."});`)
   }
-  material.customProgramCacheKey = () => (on ? "lamp" : shelf ? "shelf" : "plain")
+  material.customProgramCacheKey = () => (on ? (on.room ? "room" : "lamp") : shelf ? "shelf" : "plain")
   return material
 }

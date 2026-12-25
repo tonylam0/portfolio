@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react"
 import { Instrument_Serif, Source_Serif_4 } from "next/font/google"
 import { ArrowUpRight } from "lucide-react"
 import { blogUrl } from "@/components/laptop/WritingTab"
@@ -11,7 +11,16 @@ import { books, items, type BookId } from "./items"
 const heading = Instrument_Serif({ subsets: ["latin"], weight: "400" })
 const body = Source_Serif_4({ subsets: ["latin"] })
 
-export function BookReview({ id, open, onLeave, onFollow }: { id: BookId; open: boolean; onLeave(): void; onFollow(path: string): void }) {
+type Props = {
+  id: BookId
+  open: boolean
+  canvas: RefObject<HTMLCanvasElement | null>
+  onScroll(distance: number): void
+  onFollow(path: string): void
+}
+
+export function BookReview({ id, open, canvas, onScroll, onFollow }: Props) {
+  const touch = useRef({ x: 0, y: 0 })
   const panel = useRef<HTMLElement>(null)
   const [review, setReview] = useState<Review | null>(null)
   const [failed, setFailed] = useState(false)
@@ -28,15 +37,27 @@ export function BookReview({ id, open, onLeave, onFollow }: { id: BookId; open: 
   }, [id])
 
   useEffect(() => {
-    if (open) panel.current?.focus({ preventScroll: true })
+    if (!open) return
+    panel.current?.scrollTo(0, 0)
+    panel.current?.focus({ preventScroll: true })
   }, [open])
 
   const onClick = (e: MouseEvent) => {
-    if (e.target === e.currentTarget) return onLeave()
+    if (e.target === e.currentTarget) {
+      canvas.current?.dispatchEvent(new globalThis.MouseEvent("click", e.nativeEvent))
+      return
+    }
     const href = (e.target as Element).closest("a")?.getAttribute("href")
     if (!href?.startsWith("/blog/")) return
     e.preventDefault()
     onFollow(href.replace(/^\/blog/, "").replace(/\.html.*$/, ""))
+  }
+
+  const onTouch = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "touch" || e.target !== e.currentTarget) return
+    if (e.type === "pointerdown") touch.current = { x: e.clientX, y: e.clientY }
+    if (e.type === "pointermove" && Math.abs(e.clientX - touch.current.x) <= Math.abs(e.clientY - touch.current.y)) return
+    canvas.current?.dispatchEvent(new PointerEvent(e.type, e.nativeEvent))
   }
 
   return (
@@ -46,10 +67,15 @@ export function BookReview({ id, open, onLeave, onFollow }: { id: BookId; open: 
       inert={!open}
       aria-label={`Review of ${items[`book-${id}`].label}`}
       onClick={onClick}
+      onScroll={(e) => onScroll(e.currentTarget.scrollTop)}
+      onPointerDown={onTouch}
+      onPointerMove={onTouch}
+      onPointerUp={onTouch}
+      onPointerCancel={onTouch}
       className={cn(
         "book-review absolute z-20 overflow-y-auto overscroll-contain text-[#f3e9d8] outline-none transition-opacity motion-reduce:transition-none",
         "landscape:inset-y-0 landscape:left-1/2 landscape:right-0 landscape:pr-[max(8%,calc(50%-38rem))] landscape:pb-28 landscape:pt-[max(6rem,16vh)]",
-        "portrait:inset-x-0 portrait:bottom-0 portrait:top-[46%] portrait:px-6 portrait:pb-28 portrait:pt-4",
+        "portrait:inset-0 portrait:touch-pan-y portrait:px-6 portrait:pb-28 portrait:pt-[calc(46dvh+1rem)]",
         open ? "opacity-100 starting:opacity-0 duration-500" : "opacity-0 duration-150",
       )}
     >

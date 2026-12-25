@@ -104,7 +104,7 @@ const fragmentShader = `
     col += light * vec3(.17, .10, .05) * mix(.25, 1., lamp) + vec3(.012, .006, .002);
     gl_FragColor = vec4(col, 1.);
     #include <colorspace_fragment>
-    gl_FragColor.rgb = grade(gl_FragColor.rgb, 1.);
+    gl_FragColor.rgb = grade(gl_FragColor.rgb, 1., lamp);
   }
 `
 

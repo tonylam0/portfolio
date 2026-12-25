@@ -765,13 +765,13 @@ def bic(p, at, mx, color):
 
 
 def muji(p, at, mx, ink):
-    shell = mat("muji_shell", "#d9dcdc", hook=clear("#dfe4e6", .24, .3)); smoke = mat("muji_smoke", "#6d7581", hook=clear("#b4bbc6", .1, .12)); c = mat("muji_ink", ink, .3)
+    shell = mat("muji_shell", "#f4f6f6", hook=clear("#f8fafb", .5, .6)); smoke = mat("muji_smoke", "#e6eaed", hook=clear("#f1f4f6", .46, .55)); c = mat("muji_ink", ink, .3)
     M = Matrix.Translation(at) @ mx
     p.lathe([(0, .002), (.0040, .002), (.0044, .004), (.0044, .1135)], shell, seg=28, rot=M)
     p.lathe([(.0015, .006), (.0015, .1120), (.0020, .1125), (.0020, .1280), (.0009, .1310), (.0004, .1345), (0, .1346)], c, seg=14, rot=M)
     p.lathe([(.0044, .1130), (.0049, .1130), (.0050, .1290)], shell, seg=28, rot=M)
     p.lathe([(.0050, .1290), (.0050, .1484), (.0047, .1490), (0, .1490)], smoke, seg=28, rot=M)
-    p.lathe([(0, .1470), (.0019, .1470), (.0019, .1330)], c, seg=18, rot=M)
+    p.lathe([(0, .1470), (.0034, .1470), (.0034, .1375), (.0019, .1370), (.0019, .1330)], c, seg=18, rot=M)
     p.box((.0036, .0032, .0030), (0, 0, 0), shell, .0005, 2, rot=M @ Matrix.Translation((0, .0062, .1458)))
     clip(p, M, .0036, .0012, [(.0064, .1090, .5), (.0066, .1100, .9), (.0068, .1130, 1), (.0068, .1484, 1), (.0068, .1488, .8)], shell)
 
@@ -780,10 +780,23 @@ def penholder():
     p = Part("pens")
     bamboo = mat("bamboo", hook=scan("bamboo_veneer", .34, "#dcb27c", turn=90, bump=.35))
     w, h, t = .080, .108, .0068
-    for k in range(4):
-        R = Matrix.Rotation(rad(90 * k), 4, "Z")
-        a, b = w / 2, w / 2 - t
-        p.prism([(-a, -a), (a, -a), (b, -b), (-b, -b)], h, (0, 0, 0), bamboo, .0007, R)
+    def ring(half, r, z):
+        out = []
+        for k in range(4):
+            c = [(half - r, -.0004)] + [((half - r) + r * math.sin(rad(9 * i)), r - r * math.cos(rad(9 * i))) for i in range(11)] + [(half, r + .0004)]
+            for x, y in c:
+                q = Matrix.Rotation(rad(90 * k), 2) @ Vector((x if y >= 0 else x - .0004, -half + max(y, 0)))
+                out.append(t_.verts.new((q.x, q.y, z)))
+        return out
+
+    t_ = bmesh.new(); e, r = .0016, .0034; a, b = w / 2, w / 2 - t
+    turn = [rad(15 * i) for i in range(7)]
+    rows = [ring(a - e * (1 - math.sin(q)), r, e * (1 - math.cos(q))) for q in turn] + [ring(a, r, e + .0004), ring(a, r, h - e - .0004)]
+    rows += [ring(a - e * (1 - math.cos(q)), r, h - e + e * math.sin(q)) for q in turn] + [ring(a - e - .0004, r, h), ring(b + e + .0004, .0012, h)]
+    rows += [ring(b + e * (1 - math.sin(q)), .0012, h - e + e * math.cos(q)) for q in turn] + [ring(b, .0012, h - e - .0004), ring(b, .0012, .004)]
+    for u, v in zip(rows, rows[1:]):
+        for k in range(len(u)): t_.faces.new([u[k], u[(k + 1) % len(u)], v[(k + 1) % len(u)], v[k]])
+    bmesh.ops.recalc_face_normals(t_, faces=t_.faces); p.merge(t_, bamboo, True, Matrix())
     p.box((w - 2 * t, w - 2 * t, .006), (0, 0, 0), bamboo, 0)
 
     def lean(ax, ay, spin):

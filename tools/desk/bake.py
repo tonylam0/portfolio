@@ -7,9 +7,10 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).parent))
 import build, common
+from layout import ROOM
 
 ATLAS = {
-    "room": ["wall", "floor", "desk", "window", "credit", "curtain", "igor", "kungfu", "goals", "photo", "ripped", "tape", "egg1", "egg2", "egg3"],
+    "room": ROOM,
     "left": ["lamp", "plant", "journal", "pens"],
     "books": [f"book_{b[0]}" for b in (*build.BOOKS, build.READING)],
     "right": ["macbook", "fieldnotes", "rotring", "camera", "sketchbook", "hichew"],

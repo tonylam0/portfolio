@@ -69,6 +69,7 @@ export type Desk = {
   hover(id: ItemId | null): void
   light(on: boolean): void
   live(on: boolean): void
+  scroll(distance: number): void
   dispose(): void
 }
 
@@ -122,7 +123,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   const lamp = { value: 0 }
   const cast = createCast()
   const on: Record<string, LampOn> = {
-    atlas_room: { map: { value: null }, lamp, cast: cast.uniforms },
+    atlas_room: { map: { value: null }, lamp, cast: cast.uniforms, room: true },
     atlas_left: { map: { value: null }, lamp, cast: cast.uniforms },
     atlas_right: { map: { value: null }, lamp, cast: cast.uniforms },
     atlas_books: { map: { value: null }, lamp, cast: cast.uniforms },
@@ -135,6 +136,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   const owner = new Map<string, ItemId>(itemIds.flatMap((id) => items[id].meshes.map((m) => [m, id] as const)))
   const parts: Part[] = []
   const targets: Mesh[] = []
+  const loose: Mesh[] = []
   let screenMesh: Mesh | null = null
   let glassMesh: Mesh | null = null
   const opening = createOpening(page, lamp, cast.uniforms)
@@ -151,10 +153,12 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     }
     if (o.name === "screen") {
       screenMesh = o
+      loose.push(o)
       o.material = opening
       return
     }
     const sheet = (o.material as MeshBasicMaterial).name
+    if (sheet !== "atlas_room") loose.push(o)
     const sunk = { value: 0 }
     o.userData.sunk = sunk
     o.material = graded(new MeshBasicMaterial({ map: atlas[sheet], toneMapped: false }), { on: { ...on[sheet], sunk } })
@@ -180,7 +184,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     scene.add(sprite)
     return sprite
   }
-  const halo = glowSprite(0xff9a45, LAMP, 0.95)
+  const halo = glowSprite(0xff6a48, LAMP, 0.95)
   const screenGlow = glowSprite(0xffe9cc, quad[0].clone().add(quad[2]).multiplyScalar(0.5), 0.8)
 
   const camera = new PerspectiveCamera(HOME.fov, 1, NEAR, 12)
@@ -222,6 +226,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   const still = createStill(cast, {
     tier,
     subject: model.scene,
+    loose,
     lamp,
     image,
     prepare: (t) => renderer.initTexture(t),
@@ -351,6 +356,9 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
   let swung = false
   let stayed = false
   let settled = 0
+  let scrolled = 0
+  let scrolling = 0
+  let lift = 0
   const frameCamera = (dt: number) => {
     base.at.copy(at)
     base.turn.setFromRotationMatrix(upright.lookAt(at, target, camera.up))
@@ -385,13 +393,17 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     }
     camera.near = near
     camera.fov = MathUtils.radToDeg(2 * Math.atan(seen))
+    if (view.kind === "book") lift = camera.aspect < 1 ? Math.min(scrolled, height) : 0
+    else lift = reducedMotion || lift < 0.5 ? 0 : lift * Math.exp(-dt * 14)
+    if (lift > 0) camera.setViewOffset(width, height, 0, lift, width, height)
+    else if (camera.view?.enabled) camera.clearViewOffset()
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     settled = view.kind === "laptop" ? settled + dt : 0
     if (view.kind === "item") {
       if (stayed || reducedMotion || travel.t > 0.18) still.want(view.id)
     } else still.want(view.kind === "laptop" && (reducedMotion || settled > 0.35) ? "laptop" : null)
-    still.update(dt, reducedMotion)
+    still.update(dt, reducedMotion, camera.aspect < 1 ? 0.3 : 0.05)
     return framed ? (stayed ? 1 : s) : 1 - s
   }
   const cut = (next: DeskView) => {
@@ -498,7 +510,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
       if (hovered) placeTip(x, y)
     }
     const busy = now < awake
-    const resting = active && !moving && !drag && now - last < GLOW_FRAME
+    const resting = active && !moving && !drag && now > scrolling && now - last < GLOW_FRAME
     if (busy && resting) return ask()
     if (busy) {
       const gap = now - last
@@ -511,7 +523,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
         moved = now
         awake = Math.max(awake, now + SETTLE + 60)
       }
-      const moves = drag !== null || now - moved < SETTLE
+      const moves = !!drag?.held || now - moved < SETTLE
       if (moves !== moving) {
         moving = moves
         renderer.setPixelRatio(moving ? Math.min(ratio, MOVING_RATIO) : ratio)
@@ -654,6 +666,7 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
     show(next) {
       cut(next)
       view = next
+      scrolled = 0
       stack.show(next.kind === "book" ? next.id : null)
       setHover(null)
       wake(next.kind === "item" ? (DOLLY.in + DOLLY.pushTime) * 1000 : 2500)
@@ -663,6 +676,11 @@ export async function createDesk({ canvas, pane, grain, display, card, tip, redu
       if (!id) return
       const centre = boxes.get(id)!.getCenter(new Vector3()).project(camera)
       placeTip(((centre.x + 1) / 2) * width, ((1 - centre.y) / 2) * height)
+    },
+    scroll(distance) {
+      scrolled = Math.max(0, distance)
+      scrolling = performance.now() + 200
+      wake(200)
     },
     live(on) {
       opening.uniforms.live.value = on ? 1 : 0

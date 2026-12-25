@@ -19,7 +19,7 @@ const DESK: DeskView = { kind: "desk" }
 const SHEET = "(max-width: 760px)"
 
 const roundButton =
-  "fixed z-30 grid size-11 place-items-center rounded-full bg-[#1a0f08]/55 text-[#f3e3c8] transition-colors duration-150 hover:bg-[#1a0f08]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffcf85]"
+  "fixed z-30 grid size-11 place-items-center rounded-full bg-[#1a0f08]/55 text-[#fbf9f6] transition-colors duration-150 hover:bg-[#1a0f08]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#fbf9f6]"
 
 export function Desk() {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -178,10 +178,15 @@ export function Desk() {
     if (hovered === "lamp") player.warm()
   }, [hovered])
 
+  useEffect(() => {
+    if (status !== "loading" && matchMedia("(pointer: coarse)").matches) player.warm()
+  }, [status])
+
   const flat = status === "flat"
   const atLaptop = view.kind === "laptop"
   const laptopOpen = flat || (atLaptop && (sheet || arrived))
   const full = flat || (sheet && atLaptop)
+  const docked = full && sheet
   const audible = !muted
   const clickable = view.kind === "book" ? hovered === null : hovered !== null || view.kind !== "desk"
 
@@ -266,6 +271,8 @@ export function Desk() {
           active={laptopOpen}
           onTab={setTab}
           onPath={setPath}
+          compact={docked}
+          onBack={atLaptop ? leave : undefined}
         />
         {full ? null : (
           <>
@@ -284,7 +291,8 @@ export function Desk() {
           key={reading}
           id={reading}
           open={view.kind === "book" && covered}
-          onLeave={leave}
+          canvas={canvas}
+          onScroll={(distance) => desk.current?.scroll(distance)}
           onFollow={(next) => {
             setTab("writing")
             setPath(next)
@@ -293,7 +301,7 @@ export function Desk() {
         />
       ) : null}
 
-      {view.kind !== "desk" ? (
+      {view.kind !== "desk" && !docked ? (
         <button
           type="button"
           aria-label="Back to the desk"
@@ -320,20 +328,22 @@ export function Desk() {
         </button>
       )}
 
-      <button
-        type="button"
-        aria-label="Sound"
-        onPointerEnter={player.warm}
-        aria-pressed={audible}
-        onClick={() => player.setMuted(!muted)}
-        className={cn(roundButton, "bottom-4 right-4")}
-      >
-        {audible ? (
-          <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
-        ) : (
-          <VolumeX aria-hidden className="size-5" strokeWidth={1.75} />
-        )}
-      </button>
+      {docked ? null : (
+        <button
+          type="button"
+          aria-label="Sound"
+          onPointerEnter={player.warm}
+          aria-pressed={audible}
+          onClick={() => player.setMuted(!muted)}
+          className={cn(roundButton, "bottom-4 right-4")}
+        >
+          {audible ? (
+            <Volume2 aria-hidden className="size-5" strokeWidth={1.75} />
+          ) : (
+            <VolumeX aria-hidden className="size-5" strokeWidth={1.75} />
+          )}
+        </button>
+      )}
     </main>
   )
 }

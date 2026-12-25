@@ -4,12 +4,14 @@ import bmesh, bpy
 from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).parent))
 import build, common
+from layout import ROOM
 
 a = sys.argv[sys.argv.index("--") + 1:]
 tex, out, width, spp = a[0], Path(a[1]), int(a[2]), int(a[3])
 SHOTS = json.loads((Path(__file__).parents[2] / "src/components/desk/shots.json").read_text())
 names = [n for n in a[4].split(",")] if len(a) > 4 and a[4] != "all" else list(SHOTS)
 states = a[5].split(",") if len(a) > 5 else ["off", "on"]
+bare = len(a) > 6 and a[6] == "bare"
 ASPECT, SPARE = 1.6, 1.15
 
 
@@ -42,11 +44,15 @@ common.cycles(spp)
 s = bpy.context.scene
 s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = width, round(width / ASPECT), 100
 s.cycles.use_denoising = True; s.render.use_persistent_data = True
+if bare:
+    for o in s.objects:
+        if o.type == "MESH" and o.name.split(".")[0] not in ROOM: o.visible_camera = False
+    print("BARE", sorted(o.name for o in s.objects if o.type == "MESH" and o.visible_camera), flush=True)
 for state in ("on", "off"):
     if state == "off": build.lamp_off()
     if state not in states: continue
     for n in names:
         t = time.time(); aim(SHOTS[n])
         s.view_settings.exposure = common.EXPOSURE + (SHOTS[n]["open"] if state == "off" else 0)
-        s.render.filepath = str(out / f"shot_{n}{'-off' if state == 'off' else ''}.png")
+        s.render.filepath = str(out / f"{'bare' if bare else 'shot'}_{n}{'-off' if state == 'off' else ''}.png")
         bpy.ops.render.render(write_still=True); print("STILL", n, state, f"{time.time() - t:.0f}s", flush=True)

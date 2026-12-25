@@ -177,7 +177,7 @@ async function connect() {
         yt?.setVolume(VOLUME)
         applyMute()
         if (state.status === "loading") yt?.loadVideoById(youtubeId(state.trackId), state.position)
-        else yt?.cueVideoById(youtubeId(state.trackId), state.position)
+        else yt?.cueVideoById(youtubeId(state.trackId), state.status === "idle" ? openerStart() : state.position)
       },
       onStateChange({ data }) {
         if (data === YT_PLAYING) {
@@ -247,7 +247,8 @@ export const player = {
   },
 
   start() {
-    if (state.status === "idle" || state.status === "blocked") load(state.trackId, openerStart())
+    if (state.status === "idle" && ready) resume()
+    else if (state.status === "idle" || state.status === "blocked") load(state.trackId, openerStart())
   },
 
   wake() {

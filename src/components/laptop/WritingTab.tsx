@@ -11,7 +11,7 @@ function localPath(path: string) {
   return `/blog${path === "/" ? "/index" : path}.html`
 }
 
-export function WritingTab({ path }: { path: string }) {
+export function WritingTab({ path, compact }: { path: string; compact: boolean }) {
   const [loaded, setLoaded] = useState(false)
 
   return (
@@ -19,7 +19,11 @@ export function WritingTab({ path }: { path: string }) {
       <iframe
         title="Tony's blog"
         src={localPath(path)}
-        onLoad={() => setLoaded(true)}
+        onLoad={(e) => {
+          const page = e.currentTarget.contentDocument?.body
+          if (page && compact) page.style.paddingBottom = "6rem"
+          setLoaded(true)
+        }}
         className={cn(
           "size-full origin-top-left border-0 transition-opacity duration-150 @3xl:h-[125%] @3xl:w-[125%] @3xl:scale-80",
           loaded ? "opacity-100" : "opacity-0",

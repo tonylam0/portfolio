@@ -36,7 +36,7 @@ export function MusicTab({ warm }: { warm: boolean }) {
   }, [warm])
 
   return (
-    <div className="grid size-full grid-cols-[460px_1fr] items-center gap-20 overflow-y-auto bg-[#fdfcfa] px-24 py-10 [align-content:safe_center] @max-3xl:block @max-3xl:px-5 @max-3xl:pb-24 @max-3xl:pt-5">
+    <div className="grid size-full grid-cols-[460px_1fr] items-center gap-20 overflow-y-auto bg-[#fdfcfa] px-24 py-10 [align-content:safe_center] @max-3xl:block @max-3xl:px-5 @max-3xl:pb-28 @max-3xl:pt-5">
       <section aria-label="Now playing">
         <div className="relative aspect-square w-full overflow-hidden rounded-md bg-[#fdfcfa]">
           <div ref={artwork} inert aria-hidden className="absolute inset-0" />

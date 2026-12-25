@@ -176,7 +176,7 @@ export function createStack({ scene, camera, cast, lamp: lamplight, shelved: fin
     facing.setFromEuler(pose.set(POSE[0] - turned.y * 0.5, POSE[1] + turned.x * 0.9, POSE[2])).premultiply(toward)
     mesh.quaternion.slerpQuaternions(lying, facing, roll)
 
-    const shade = MathUtils.lerp(MathUtils.lerp(0.09, 0.85, lamp), 1, MathUtils.smoothstep(t, 0.08, 0.7))
+    const shade = MathUtils.lerp(MathUtils.lerp(0.17, 0.85, lamp), 1, MathUtils.smoothstep(t, 0.08, 0.7))
     for (const m of mesh.material) m.color.copy(m.userData.base).multiplyScalar(shade)
     strength.value = 1 - roll
     shelf.place.value.compose(slot, lying, WHOLE)
