@@ -116,7 +116,7 @@
 .screen-tint {
   background:
     radial-gradient(circle 1728px at 0 0, transparent, rgb(0 0 0 / 0.16)),
-    rgb(calc(191.3 + 14 * var(--lamp, 0)) calc(174.7 + 11.7 * var(--lamp, 0)) calc(167 + 12.5 * var(--lamp, 0)));
+    rgb(calc(251.2 - 45.9 * var(--lamp, 0)) calc(229.5 - 43.1 * var(--lamp, 0)) calc(219.8 - 40.3 * var(--lamp, 0)));
   mix-blend-mode: multiply;
 }
 

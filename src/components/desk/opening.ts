@@ -26,7 +26,7 @@ export function createOpening(page: Texture, lamp: { value: number }, cast: Cast
         clearView();
         vec3 c = texture2D(page, vUv).rgb;
         float reach = min(length(vec2(vUv.x, 1. - vUv.y) * vec2(1440., 954.)) / 1728., 1.);
-        c = mix(c, vec3(dot(c, vec3(.3, .59, .11))), .4) * mix(vec3(.750, .685, .655), vec3(.805, .731, .704), lamp) * (1. - .16 * reach);
+        c = mix(c, vec3(dot(c, vec3(.3, .59, .11))), .4) * mix(vec3(.985, .900, .862), vec3(.805, .731, .704), lamp) * (1. - .16 * reach);
         gl_FragColor = vec4(c * (1. - live), 1. - live);
         vec4 close = stillOver(1., lamp);
         vec3 shown = grade(sRGBTransferOETF(vec4(close.rgb, 1.)).rgb, 1., lamp);
